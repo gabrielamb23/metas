@@ -29,5 +29,18 @@
   <div id="app"></div>
   <noscript>Este app precisa de JavaScript ativado.</noscript>
   <script type="module" src="js/main.js"></script>
+  <script>
+    // Rede de segurança: se o app não abrir em alguns segundos (um arquivo que não carregou),
+    // mostra uma mensagem com um botão para tentar de novo, em vez de uma tela vazia.
+    setTimeout(function () {
+      var root = document.getElementById('app');
+      if (root && !root.firstChild) {
+        root.innerHTML = '<div style="padding:72px 28px;text-align:center;line-height:1.5">' +
+          '<p>Não foi possível abrir o app agora.</p>' +
+          '<p><button onclick="location.reload()" style="margin-top:12px;padding:12px 22px;border-radius:999px;font:inherit;font-weight:600">Tentar de novo</button></p>' +
+          '<p style="opacity:.6;font-size:14px">Seus registros continuam guardados no aparelho.</p></div>';
+      }
+    }, 8000);
+  </script>
 </body>
 </html>

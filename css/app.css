@@ -1145,3 +1145,14 @@ input { font: inherit; color: inherit; }
 .import-loss { padding: 14px 16px; margin-top: 14px; border-left: 3px solid var(--behind); }
 .import-loss p { margin: 0; line-height: 1.45; font-weight: 500; }
 .import-loss p + p { margin-top: 8px; }
+
+/* ===== Etapa 6: áreas de toque de pelo menos 44 pontos ===== */
+.week-arrow { position: relative; }
+.week-arrow::after { content: ''; position: absolute; inset: 0 -6px; } /* área de toque maior, mesmo desenho */
+.disclosure { min-height: 44px; padding-top: 8px; padding-bottom: 4px; }
+.back-btn { min-height: 44px; }
+.segmented button { min-height: 36px; }
+.row-btn { min-height: 44px; }
+.name-input { min-height: 44px; }
+.text-btn { min-width: 44px; min-height: 44px; }
+.demo-bar button { min-height: 28px; }

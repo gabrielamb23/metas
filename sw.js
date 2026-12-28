@@ -3,7 +3,7 @@
 // Os registros (IndexedDB) não são afetados por isto.
 
 // --- Gerado por tools/preparar-publicacao.py: não editar à mão ---
-const VERSION = 'fb3249bbb0';
+const VERSION = 'd2a6f3af78';
 const FILES = [
   './',
   'css/app.css',
