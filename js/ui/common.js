@@ -24,7 +24,7 @@ export function TopBar({ eyebrow, title, ctx, onTitleClick, titleLabel, children
 }
 
 // Folha que sobe da parte de baixo da tela.
-export function Sheet({ title, onClose, children, label }) {
+export function Sheet({ title, onClose, children, label, closeLabel = 'OK' }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
@@ -41,7 +41,7 @@ export function Sheet({ title, onClose, children, label }) {
       <div class="sheet-grip"></div>
       <div class="sheet-head">
         <h2 class="sheet-title">${title}</h2>
-        <button class="text-btn" onClick=${onClose}>OK</button>
+        <button class="text-btn" onClick=${onClose}>${closeLabel}</button>
       </div>
       ${children}
     </section>

@@ -2,12 +2,14 @@
 
 import { useState, useEffect, useCallback, useRef } from '../vendor/preact-htm.js';
 import { emptyDay, normalizeDay } from '../core/records.js';
+import { saveBookRecord, deleteBookRecord } from '../core/books.js';
 
 export function useAppData(store) {
   const [days, setDays] = useState(null); // Map "AAAA-MM-DD" → registro
   const [configs, setConfigs] = useState(null); // Map ano → configuração
   const [books, setBooks] = useState(null); // lista de livros concluídos
   const latest = useRef(null); // sempre a versão mais recente, mesmo antes da tela redesenhar
+  const booksRef = useRef(null);
 
   useEffect(() => {
     let alive = true;
@@ -16,6 +18,7 @@ export function useAppData(store) {
       latest.current = new Map(dayList.map((d) => [d.date, normalizeDay(d)]));
       setDays(latest.current);
       setConfigs(new Map(cfgList.map((c) => [c.year, c])));
+      booksRef.current = bookList;
       setBooks(bookList);
     });
     return () => {
@@ -58,7 +61,40 @@ export function useAppData(store) {
     [saveDays],
   );
 
-  return { days, configs, books, saveDays, updateDay };
+  // Grava um livro (e a capa, se mudou). cover: undefined = manter; null = tirar; Blob = nova.
+  const saveBook = useCallback(
+    async (book, cover) => {
+      try {
+        const saved = await saveBookRecord(store, book, cover);
+        booksRef.current = [...booksRef.current.filter((b) => b.id !== saved.id), saved];
+        setBooks(booksRef.current);
+        return saved;
+      } catch (err) {
+        console.error(err);
+        alert('Não foi possível salvar o livro. Tente de novo.');
+        return null;
+      }
+    },
+    [store],
+  );
+
+  const deleteBook = useCallback(
+    async (id) => {
+      try {
+        await deleteBookRecord(store, id);
+        booksRef.current = booksRef.current.filter((b) => b.id !== id);
+        setBooks(booksRef.current);
+        return true;
+      } catch (err) {
+        console.error(err);
+        alert('Não foi possível excluir o livro. Tente de novo.');
+        return false;
+      }
+    },
+    [store],
+  );
+
+  return { days, configs, books, saveDays, updateDay, saveBook, deleteBook };
 }
 
 // Configuração do ano da data; se o ano ainda não existir, usa a do ano mais recente anterior.

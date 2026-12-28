@@ -15,5 +15,10 @@ export const IconChevronRight = () => base(html`<path d="M9 6l6 6-6 6" />`);
 export const IconClose = () => base(html`<path d="M7 7l10 10M17 7L7 17" />`);
 export const IconChevronLeft = () => base(html`<path d="M15 6l-6 6 6 6" />`);
 
+export const IconImage = () => base(html`<rect x="4" y="5" width="16" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M20 16l-4.5-4.5L7 19" />`);
+
+// Estrela da nota: cheia ou só o contorno.
+export const Star = ({ filled }) => html`<svg viewBox="0 0 24 24" fill=${filled ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8l2.5 5.2 5.6.7-4.1 3.9 1 5.6L12 16.5l-5 2.7 1-5.6-4.1-3.9 5.6-.7z" /></svg>`;
+
 // Só o traço do "visto", usado dentro do círculo de hábito concluído.
 export const CheckMark = () => html`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.4l3 3 6-6.6" /></svg>`;
