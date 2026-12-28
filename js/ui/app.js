@@ -43,7 +43,7 @@ export function App({ mode, store, clock }) {
 
   useEffect(() => window.scrollTo(0, 0), [tab]);
 
-  const ready = data.days && data.configs;
+  const ready = data.days && data.configs && data.books;
 
   return html`
     <div class="app">

@@ -12,7 +12,7 @@ import {
 } from '../core/dates.js';
 import {
   canRecord, emptyDay, isDayRegistered, isHabitDone, setPomodoros, setQuality, stepPomodoros,
-  toggleHabit, toggleReviewed,
+  suggestZeroInvalid, toggleHabit, toggleReviewed,
 } from '../core/records.js';
 import { formatDuration } from '../core/format.js';
 
@@ -70,9 +70,11 @@ const QUALITY_TEXT = {
   pausa_excedente: ['Pausas além do tempo', 'Total em minutos'],
 };
 
-function QualitySection({ day, onChange, disabled }) {
+function QualitySection({ day, onChange, disabled, isToday }) {
   const [open, setOpen] = useState(false);
   const filled = QUALITY_FIELDS.filter((f) => day.quality[f.id] !== null).length;
+  // Atalho só sugerido: interrupções anotadas e "Invalidados" vazio. Nada é preenchido sem o toque.
+  const showZeroShortcut = suggestZeroInvalid(day);
 
   return html`
     <button class="disclosure ${open ? 'is-open' : ''}" aria-expanded=${open} aria-label="Qualidade da concentração" disabled=${disabled} onClick=${() => setOpen(!open)}>
@@ -98,7 +100,11 @@ function QualitySection({ day, onChange, disabled }) {
                 style=${value === null ? 'visibility:hidden' : ''} onClick=${() => onChange((d) => setQuality(d, f.id, null))}>
                 <${IconClose} />
               </button>
-            </div>`;
+            </div>
+            ${f.id === 'invalidados' && showZeroShortcut && html`
+              <button class="zero-shortcut" onClick=${() => onChange((d) => setQuality(d, 'invalidados', 0))}>
+                Nenhum invalidado ${isToday ? 'hoje' : 'neste dia'}? <strong>Marcar 0</strong>
+              </button>`}`;
         })}
         <p class="quality-note">Campo vazio é diferente de zero: deixe vazio quando não tiver anotado.</p>
       </div>`}
@@ -107,7 +113,7 @@ function QualitySection({ day, onChange, disabled }) {
 
 // ---------- Trabalho focado ----------
 
-function PomodoroCard({ day, config, onChange, disabled }) {
+function PomodoroCard({ day, config, onChange, disabled, isToday }) {
   const reference = config.pomodoro.dailyReference;
   const weekday = isWeekday(day.date);
   const count = day.pomodoros ?? 0;
@@ -138,7 +144,7 @@ function PomodoroCard({ day, config, onChange, disabled }) {
           ? `${formatDuration(count * config.pomodoro.minutes)} de foco`
           : disabled ? '' : empty ? 'Toque no número para digitar' : 'Nenhum Pomodoro'}</span>
       </div>
-      <${QualitySection} key=${day.date} day=${day} onChange=${onChange} disabled=${disabled} />
+      <${QualitySection} key=${day.date} day=${day} onChange=${onChange} disabled=${disabled} isToday=${isToday} />
     </div>
   `;
 }
@@ -205,7 +211,7 @@ export function TodayScreen({ ctx }) {
       <div class="card list ${recordable ? '' : 'is-disabled'}">
         ${habitRow(first)}
         ${habitRow(second)}
-        <${PomodoroCard} day=${day} config=${config} onChange=${save} disabled=${!recordable} />
+        <${PomodoroCard} day=${day} config=${config} onChange=${save} disabled=${!recordable} isToday=${selected === today} />
         ${rest.map(habitRow)}
       </div>
 

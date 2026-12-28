@@ -6,15 +6,17 @@ import { emptyDay, normalizeDay } from '../core/records.js';
 export function useAppData(store) {
   const [days, setDays] = useState(null); // Map "AAAA-MM-DD" → registro
   const [configs, setConfigs] = useState(null); // Map ano → configuração
+  const [books, setBooks] = useState(null); // lista de livros concluídos
   const latest = useRef(null); // sempre a versão mais recente, mesmo antes da tela redesenhar
 
   useEffect(() => {
     let alive = true;
-    Promise.all([store.allDays(), store.allConfigs()]).then(([dayList, cfgList]) => {
+    Promise.all([store.allDays(), store.allConfigs(), store.getAll('books')]).then(([dayList, cfgList, bookList]) => {
       if (!alive) return;
       latest.current = new Map(dayList.map((d) => [d.date, normalizeDay(d)]));
       setDays(latest.current);
       setConfigs(new Map(cfgList.map((c) => [c.year, c])));
+      setBooks(bookList);
     });
     return () => {
       alive = false;
@@ -56,7 +58,7 @@ export function useAppData(store) {
     [saveDays],
   );
 
-  return { days, configs, saveDays, updateDay };
+  return { days, configs, books, saveDays, updateDay };
 }
 
 // Configuração do ano da data; se o ano ainda não existir, usa a do ano mais recente anterior.

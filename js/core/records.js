@@ -90,6 +90,14 @@ export function setQuality(day, fieldId, value) {
   return { ...day, quality: { ...day.quality, [fieldId]: n } };
 }
 
+// Sugerir o atalho "Marcar 0" em Invalidados: interrupções anotadas e Invalidados vazio.
+// É só uma sugestão: nada é preenchido sem o toque.
+export function suggestZeroInvalid(day) {
+  const q = day?.quality || {};
+  const has = (v) => v !== null && v !== undefined;
+  return !has(q.invalidados) && (has(q.internas) || has(q.externas));
+}
+
 export function toggleReviewed(day) {
   return { ...day, reviewed: !day.reviewed };
 }

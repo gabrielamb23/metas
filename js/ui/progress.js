@@ -1,75 +1,92 @@
-// Aba Progresso — etapa 1: prévia do visual com valores de exemplo.
-// Os cálculos de verdade chegam na etapa 3.
+// Aba Progresso: resumo das metas; um toque abre a tela detalhada.
 
-import { html } from '../vendor/preact-htm.js';
+import { html, useState, useMemo, useEffect } from '../vendor/preact-htm.js';
 import { TopBar } from './common.js';
+import { Spark } from './charts.js';
+import { GoalDetail } from './goal-detail.js';
+import { configFor } from './data.js';
 import { GOALS } from '../core/config.js';
+import { allSummaries, expectedCurve, cumulative } from '../core/progress.js';
+import { formatNumber, formatInteger } from '../core/format.js';
 
-// Valores de exemplo, só para mostrar o visual dos três estados.
-const SAMPLE = {
-  trabalho: { done: 812, target: 3654, diff: -22, curve: [0, .1, .18, .3, .37, .46, .52] },
-  paginas_matinais: { done: 61, target: 250, diff: 4, curve: [0, .14, .3, .44, .6, .74, .9] },
-  atividade_fisica: { done: 52, target: 220, diff: 0, curve: [0, .12, .27, .41, .55, .7, .84] },
-  duolingo: { done: 80, target: 300, diff: 3, curve: [0, .15, .29, .45, .6, .76, .92] },
-  pompoarismo: { done: 70, target: 300, diff: -6, curve: [0, .1, .2, .32, .42, .55, .66] },
-  hidratacao: { done: 78, target: 300, diff: -1, curve: [0, .13, .27, .4, .54, .68, .8] },
-  leitura: { done: 6, target: 24, diff: 1, curve: [0, .12, .12, .37, .5, .62, .87] },
-};
-
-const MARGIN = { trabalho: 14 };
-
-function stateOf(goalId, diff) {
-  const margin = MARGIN[goalId] ?? 1;
-  if (diff > margin) return 'ahead';
-  if (diff < -margin) return 'behind';
-  return 'even';
+// "+4,1", "−22", "0"
+export function signed(n) {
+  const abs = Math.abs(n);
+  const text = abs >= 10 ? formatInteger(abs) : formatNumber(abs);
+  if (text === '0') return '0';
+  return `${n > 0 ? '+' : '−'}${text}`;
 }
 
-const fmt = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
-
-function stateLabel(state, diff) {
-  const signed = `${diff > 0 ? '+' : diff < 0 ? '−' : ''}${fmt.format(Math.abs(diff))}`;
-  if (state === 'ahead') return `Adiantada ${signed}`;
-  if (state === 'behind') return `Atrasada ${signed}`;
-  return 'No ritmo';
+// Etiqueta do estado de uma meta.
+export function statusOf(summary) {
+  if (summary.info.before) return { css: 'even', text: 'A começar' };
+  if (summary.reached) return { css: 'ahead', text: 'Alcançada' };
+  if (summary.state === 'ahead') return { css: 'ahead', text: `Adiantada ${signed(summary.diff)}` };
+  if (summary.state === 'behind') return { css: 'behind', text: `Atrasada ${signed(summary.diff)}` };
+  return { css: 'even', text: 'No ritmo' };
 }
 
-// Mini Burnup: esperado tracejado (diagonal) e real contínuo.
-function Spark({ curve, state }) {
-  const w = 72;
-  const h = 32;
-  const pad = 3;
-  const x = (i) => pad + (i / (curve.length - 1)) * (w - pad * 2);
-  const y = (v) => h - pad - v * (h - pad * 2);
-  const real = curve.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-  const end = curve.length - 1;
-  const color = state === 'ahead' ? 'var(--ahead)' : state === 'behind' ? 'var(--behind)' : 'var(--even)';
-  return html`
-    <svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true">
-      <path d="M${x(0)},${y(0)} L${x(end)},${y(.84)}" stroke="var(--text-3)" stroke-width="1.2" stroke-dasharray="3 3" fill="none" />
-      <path d=${real} stroke=${color} stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-      <circle cx=${x(end)} cy=${y(curve[end])} r="2.6" fill=${color} />
-    </svg>
-  `;
+export function lastIndexOf(info) {
+  if (info.todayInYear) return info.todayIndex;
+  return info.after ? info.totalDays - 1 : -1;
+}
+
+export function goalMeta(goalId) {
+  return GOALS.find((g) => g.id === goalId);
+}
+
+// Unidade no singular ou no plural ("0 dias", "1 dia", "1,4 dia", "2 dias").
+export function unitFor(goalId, n) {
+  const g = goalMeta(goalId);
+  const abs = Math.abs(n);
+  return abs >= 1 && abs < 2 ? g.unitOne : g.unit;
 }
 
 export function ProgressScreen({ ctx }) {
+  const { now, data } = ctx;
+  const [openGoal, setOpenGoal] = useState(null);
+  const config = configFor(data.configs, now.date);
+
+  const results = useMemo(
+    () => allSummaries({ config, today: now.date, minutes: now.minutes, days: data.days, books: data.books }),
+    [config, now.date, now.minutes, data.days, data.books],
+  );
+  const curves = useMemo(
+    () => Object.fromEntries(config.activeGoals.map((id) => [id, expectedCurve(id, config)])),
+    [config],
+  );
+
+  useEffect(() => window.scrollTo(0, 0), [openGoal]);
+
+  const open = results.find((r) => r.summary.goalId === openGoal);
+  if (open) {
+    return html`<${GoalDetail} ctx=${ctx} config=${config} result=${open} expected=${curves[openGoal]} onBack=${() => setOpenGoal(null)} />`;
+  }
+
+  const before = results[0]?.summary.info.before;
+
   return html`
     <main class="screen">
-      <${TopBar} eyebrow="2027" title="Progresso" ctx=${ctx} />
+      <${TopBar} eyebrow=${String(config.year)} title="Progresso" ctx=${ctx} />
 
       <div class="card list">
-        ${GOALS.map((g) => {
-          const s = SAMPLE[g.id];
-          const state = stateOf(g.id, s.diff);
+        ${results.map(({ counts, summary: s }) => {
+          const g = goalMeta(s.goalId);
+          const status = statusOf(s);
           return html`
-            <button class="goal">
+            <button class="goal" onClick=${() => setOpenGoal(s.goalId)} aria-label=${`${g.name}: ${formatInteger(s.done)} de ${formatInteger(s.target)} ${g.unit}, ${status.text}`}>
               <span class="goal-text">
-                <span class="goal-name" style="display:block">${g.name}</span>
-                <span class="goal-value" style="display:block">${fmt.format(s.done)} de ${fmt.format(s.target)} ${g.unit}</span>
+                <span class="goal-name">${g.name}</span>
+                <span class="goal-value">${formatInteger(s.done)} de ${formatInteger(s.target)} ${g.unit}</span>
               </span>
-              <${Spark} curve=${s.curve} state=${state} />
-              <span class="state state-${state}">${stateLabel(state, s.diff)}</span>
+              <${Spark}
+                expected=${curves[s.goalId]}
+                real=${cumulative(counts)}
+                lastIndex=${lastIndexOf(s.info)}
+                target=${s.target}
+                state=${s.reached ? 'ahead' : s.state}
+              />
+              <span class="state state-${status.css}">${status.text}</span>
             </button>`;
         })}
       </div>
@@ -78,8 +95,14 @@ export function ProgressScreen({ ctx }) {
         <span><i class="dashed"></i>Esperado</span>
         <span><i style="border-top-color:var(--text)"></i>Realizado</span>
       </div>
+      <p class="progress-key">
+        <span class="key-dot" style="background:var(--ahead)"></span>adiantada
+        <span class="key-dot" style="background:var(--even)"></span>no ritmo (dentro da margem)
+        <span class="key-dot" style="background:var(--behind)"></span>atrasada
+      </p>
 
-      <p class="preview-note">Prévia do visual com valores de exemplo.</p>
+      ${before && html`
+        <p class="preview-note">O acompanhamento começa em 1º de janeiro. Para ver os gráficos cheios, ligue o modo de demonstração nas configurações.</p>`}
     </main>
   `;
 }

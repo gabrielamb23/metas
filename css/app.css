@@ -778,3 +778,139 @@ input { font: inherit; color: inherit; }
 }
 
 .row-btn:disabled { color: var(--text-3); }
+
+/* ===== Progresso: resumo ===== */
+
+.goal-name, .goal-value { display: block; }
+.progress-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.key-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-left: 8px; }
+.key-dot:first-child { margin-left: 0; }
+
+/* ===== Progresso: tela detalhada ===== */
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: -6px 0 6px -6px;
+  padding: 6px 6px 6px 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.back-btn svg { width: 20px; height: 20px; }
+.back-btn:active { opacity: .6; }
+
+.hero { margin: -4px 2px 22px; }
+.hero-line { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.hero-num {
+  font-family: var(--font-serif);
+  font-size: 52px;
+  line-height: 1;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+.hero-of { font-size: 16px; color: var(--text-2); }
+.hero-meta { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.hero-note { margin: 10px 0 0; font-size: 14px; color: var(--text-2); line-height: 1.45; }
+
+.chart-card { padding: 14px 14px 14px; margin-bottom: 12px; }
+.chart-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.period-nav { display: flex; align-items: center; margin-right: -8px; }
+.period-label { font-size: 14px; font-weight: 500; min-width: 76px; text-align: center; }
+.card-title { font-size: 15px; font-weight: 600; margin: 2px 2px 0; }
+
+.readout {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 42px;
+  margin: 12px 2px 4px;
+}
+.readout-date { font-size: 13px; font-weight: 600; color: var(--text-2); }
+.readout-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.readout-values span { display: inline-flex; align-items: center; gap: 6px; }
+.readout-diff { color: var(--text-2); }
+.dot-exp { width: 10px; border-top: 2px dashed var(--text-3); display: inline-block; }
+.dot-real { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+.burnup, .bars { width: 100%; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.burnup svg, .bars svg { display: block; overflow: visible; }
+.axis { font-size: 10px; fill: var(--text-3); font-variant-numeric: tabular-nums; }
+
+.chart-legend { margin-top: 8px; flex-wrap: wrap; gap: 6px 14px; }
+.legend i.dotted { border-top: 2px dotted var(--text-2); }
+.legend i.band { height: 10px; border: 0; background: var(--surface-2); border-radius: 2px; }
+.legend i.bar-swatch { width: 10px; height: 10px; border: 0; border-radius: 2px; background: var(--ink); }
+.legend i.bar-swatch.light { background: var(--text-3); }
+.chart-empty { font-size: 14px; color: var(--text-3); margin: 16px 2px 6px; }
+
+.stat-row { min-height: 48px; }
+.stat-row .row-label { font-size: 15px; }
+.stat-hint { display: block; font-size: 12px; color: var(--text-3); margin-top: 2px; }
+.stat-value {
+  font-size: 15px;
+  font-weight: 500;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.note {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin: 12px 0 0;
+}
+
+.section-head { display: flex; align-items: center; justify-content: space-between; margin: 28px 0 10px; }
+.section-head .section-label { margin: 0 4px; }
+
+/* ===== Histórico de uma meta ===== */
+
+.hist { padding: 6px 14px 16px; }
+.hist-summary { text-align: center; font-size: 13px; color: var(--text-2); margin: -2px 0 12px; }
+.hist-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 4px; }
+.hist-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-height: 40px;
+  padding-top: 4px;
+}
+.hist-num { font-size: 15px; font-variant-numeric: tabular-nums; }
+.hist-cell.is-today .hist-num { font-weight: 700; }
+.hist-cell.is-future .hist-num { color: var(--text-3); }
+.hist-label { font-size: 10px; font-weight: 600; color: var(--text-2); line-height: 1; font-variant-numeric: tabular-nums; }
+.mark-hit { width: 7px; height: 7px; background: var(--ink); }
+
+/* Atalho discreto "Marcar 0" logo abaixo de Invalidados */
+.zero-shortcut {
+  display: block;
+  margin: -2px 0 6px;
+  padding: 6px 0;
+  font-size: 13px;
+  color: var(--text-2);
+  text-align: left;
+}
+.zero-shortcut strong { font-weight: 600; color: var(--text); margin-left: 2px; }
+.zero-shortcut:active { opacity: .6; }
