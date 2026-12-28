@@ -8,7 +8,9 @@ import { IconBooks, IconPlus, Star } from './icons.js';
 import { configFor } from './data.js';
 import { bookStats, finishBounds } from '../core/books.js';
 import { formatNumber, formatInteger } from '../core/format.js';
-import { MONTH_NAMES, parseISO, formatDayMonth } from '../core/dates.js';
+import { MONTH_NAMES, parseISO, formatDayMonth, yearOf } from '../core/dates.js';
+import { FIRST_YEAR } from '../core/config.js';
+import { bookYears } from '../core/years.js';
 
 const MONTH_INITIALS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 const SHORT_MONTH = ['jan.', 'fev.', 'mar.', 'abr.', 'maio', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
@@ -42,8 +44,11 @@ function SmallStars({ rating }) {
 
 export function BooksScreen({ ctx }) {
   const { now, data, store } = ctx;
-  const config = configFor(data.configs, now.date);
-  const year = config.year;
+  // Abre no ano do calendário (mesmo que as metas dele ainda não tenham sido criadas).
+  const years = bookYears(data.configs, now.date);
+  const [viewYear, setViewYear] = useState(Math.max(FIRST_YEAR, yearOf(now.date)));
+  const year = years.includes(viewYear) ? viewYear : years[years.length - 1];
+  const config = data.configs.get(year) ?? configFor(data.configs, now.date);
   const target = config.goals.leitura;
   const stats = useMemo(() => bookStats(data.books, year, now.date, target), [data.books, year, now.date, target]);
   const bounds = finishBounds(year, now.date);
@@ -55,6 +60,12 @@ export function BooksScreen({ ctx }) {
     <main class="screen books-screen">
       <${TopBar} eyebrow=${String(year)} title="Livros" ctx=${ctx} />
 
+      ${years.length > 1 && html`
+        <div class="segmented year-picker" role="group" aria-label="Ano">
+          ${years.map((y) => html`
+            <button aria-pressed=${y === year} onClick=${() => setViewYear(y)}>${y}</button>`)}
+        </div>`}
+
       <section class="card books-summary">
         <div class="hero-line">
           <span class="hero-num">${formatInteger(stats.count)}</span>
@@ -62,7 +73,7 @@ export function BooksScreen({ ctx }) {
         </div>
         <div class="books-progress"><span style=${`width:${Math.min(100, stats.percent * 100)}%`}></span></div>
         <div class="books-stats">
-          <div><span class="books-stat-num">${stats.reached ? 'Meta alcançada' : formatInteger(stats.remaining)}</span><span class="books-stat-label">${stats.reached ? 'continua somando' : stats.remaining === 1 ? 'falta' : 'faltam'}</span></div>
+          <div><span class="books-stat-num">${stats.reached ? 'Meta alcançada' : formatInteger(stats.remaining)}</span><span class="books-stat-label">${stats.reached ? 'continua somando' : now.date > `${year}-12-31` ? 'faltaram' : stats.remaining === 1 ? 'falta' : 'faltam'}</span></div>
           <div><span class="books-stat-num">${formatNumber(stats.percent * 100)}%</span><span class="books-stat-label">da meta</span></div>
           <div><span class="books-stat-num">${stats.monthlyAverage === null ? '—' : formatNumber(stats.monthlyAverage)}</span><span class="books-stat-label">por mês</span></div>
         </div>

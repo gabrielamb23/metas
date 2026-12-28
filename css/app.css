@@ -1065,3 +1065,83 @@ input { font: inherit; color: inherit; }
 .stars-hint { margin-left: 8px; }
 
 .danger-zone { margin-top: 20px; }
+
+/* ===== Etapa 5: configurações, anos, importação, balanço ===== */
+
+.backup-reminder {
+  display: block;
+  margin: 20px auto 0;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--text-2);
+  text-align: center;
+}
+.backup-reminder u { text-underline-offset: 2px; color: var(--text); }
+
+.name-row { gap: 12px; cursor: text; }
+.name-input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 16px;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  padding: 4px 0;
+}
+.name-input::placeholder { color: var(--text-3); }
+.name-input:focus { outline: none; }
+.name-default { flex-shrink: 0; font-size: 12px; color: var(--text-3); }
+
+.row-split { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+
+.year-note { padding: 0 2px 4px; }
+.year-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 16px; }
+.year-row + .year-row { border-top: .5px solid var(--line); }
+.year-row-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.year-row-label { font-size: 15px; }
+.year-row-hint { font-size: 12px; color: var(--text-3); }
+.year-row-value { flex-shrink: 0; text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.year-input { width: 92px; min-height: 40px; padding: 8px 10px; text-align: right; font-variant-numeric: tabular-nums; }
+.year-error { margin: 8px 4px 0; }
+
+.import-file { margin: 0 2px 10px; word-break: break-all; }
+.import-error { padding: 14px 16px; }
+.import-error p { margin: 0; line-height: 1.45; }
+.import-warning { color: var(--behind); }
+.danger-btn { background: var(--behind); }
+
+.year-picker { margin: 0 0 14px; width: 100%; }
+.year-picker button { flex: 1; }
+.offer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+.offer-card:active { opacity: .75; }
+.offer-title { font-family: var(--font-serif); font-size: 19px; }
+.offer-text { font-size: 13px; color: var(--text-2); line-height: 1.4; }
+.balance-note { font-size: 13px; color: var(--text-2); margin: 0 4px 12px; line-height: 1.4; }
+.secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-2);
+}
+.secondary-btn.wide { width: 100%; margin-top: 16px; }
+.secondary-btn:disabled { opacity: .5; }
+.secondary-btn + .primary-btn.wide { margin-top: 10px; }
+.import-loss { padding: 14px 16px; margin-top: 14px; border-left: 3px solid var(--behind); }
+.import-loss p { margin: 0; line-height: 1.45; font-weight: 500; }
+.import-loss p + p { margin-top: 8px; }

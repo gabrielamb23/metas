@@ -3,7 +3,7 @@
 // Os registros (IndexedDB) não são afetados por isto.
 
 // --- Gerado por tools/preparar-publicacao.py: não editar à mão ---
-const VERSION = '162061f0fd';
+const VERSION = 'fb3249bbb0';
 const FILES = [
   './',
   'css/app.css',
@@ -17,6 +17,7 @@ const FILES = [
   'js/core/books.js',
   'js/core/clock.js',
   'js/core/config.js',
+  'js/core/csv.js',
   'js/core/dates.js',
   'js/core/db.js',
   'js/core/demo-data.js',
@@ -27,6 +28,7 @@ const FILES = [
   'js/core/productivity.js',
   'js/core/progress.js',
   'js/core/records.js',
+  'js/core/years.js',
   'js/main.js',
   'js/ui/absence.js',
   'js/ui/app.js',
@@ -44,6 +46,7 @@ const FILES = [
   'js/ui/settings.js',
   'js/ui/today.js',
   'js/ui/work-stats.js',
+  'js/ui/year-sheet.js',
   'js/vendor/LICENSE-htm.txt',
   'js/vendor/preact-htm.js',
   'manifest.webmanifest',

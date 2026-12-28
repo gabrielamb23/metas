@@ -8,6 +8,7 @@ import { TodayScreen } from './today.js';
 import { ProgressScreen } from './progress.js';
 import { BooksScreen } from './books.js';
 import { SettingsSheet } from './settings.js';
+import { displayName } from '../core/config.js';
 
 const TABS = [
   { id: 'hoje', label: 'Hoje', Icon: IconToday },
@@ -36,10 +37,15 @@ function useNow(clock) {
 
 export function App({ mode, store, clock }) {
   const [tab, setTab] = useState('hoje');
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false); // false ou { initial }
   const now = useNow(clock);
   const data = useAppData(store);
-  const ctx = { mode, store, clock, now, data, openSettings: () => setSettingsOpen(true) };
+  const ctx = {
+    mode, store, clock, now, data,
+    name: (goalId) => displayName(goalId, data.names || {}),
+    // initial: abrir direto numa folha (por exemplo, { kind: 'new', year: 2028 }).
+    openSettings: (initial = null) => setSettingsOpen({ initial }),
+  };
 
   useEffect(() => window.scrollTo(0, 0), [tab]);
 
@@ -49,7 +55,7 @@ export function App({ mode, store, clock }) {
     <div class="app">
       ${mode === 'demo' && html`
         <div class="demo-bar">
-          <button onClick=${() => setSettingsOpen(true)}>
+          <button onClick=${() => setSettingsOpen({ initial: null })}>
             Demonstração · ${formatShort(now.date)}, ${formatClock(now.minutes)}
           </button>
         </div>`}
@@ -68,7 +74,7 @@ export function App({ mode, store, clock }) {
         </div>
       </nav>
 
-      ${settingsOpen && html`<${SettingsSheet} ctx=${ctx} onClose=${() => setSettingsOpen(false)} />`}
+      ${settingsOpen && html`<${SettingsSheet} ctx=${ctx} initial=${settingsOpen.initial} onClose=${() => setSettingsOpen(false)} />`}
     </div>
   `;
 }

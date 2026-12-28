@@ -8,13 +8,20 @@ export function useAppData(store) {
   const [days, setDays] = useState(null); // Map "AAAA-MM-DD" → registro
   const [configs, setConfigs] = useState(null); // Map ano → configuração
   const [books, setBooks] = useState(null); // lista de livros concluídos
+  const [names, setNames] = useState({}); // nomes de exibição editados { goalId: nome }
+  const [lastBackupAt, setLastBackupAt] = useState(null); // data e hora do último backup (ISO)
   const latest = useRef(null); // sempre a versão mais recente, mesmo antes da tela redesenhar
   const booksRef = useRef(null);
 
   useEffect(() => {
     let alive = true;
-    Promise.all([store.allDays(), store.allConfigs(), store.getAll('books')]).then(([dayList, cfgList, bookList]) => {
+    Promise.all([
+      store.allDays(), store.allConfigs(), store.getAll('books'),
+      store.getPref('displayNames', {}), store.getPref('lastBackupAt', null),
+    ]).then(([dayList, cfgList, bookList, savedNames, savedBackup]) => {
       if (!alive) return;
+      setNames(savedNames || {});
+      setLastBackupAt(savedBackup);
       latest.current = new Map(dayList.map((d) => [d.date, normalizeDay(d)]));
       setDays(latest.current);
       setConfigs(new Map(cfgList.map((c) => [c.year, c])));
@@ -94,13 +101,37 @@ export function useAppData(store) {
     [store],
   );
 
-  return { days, configs, books, saveDays, updateDay, saveBook, deleteBook };
+  // Nomes de exibição: vazio volta ao nome padrão.
+  const saveNames = useCallback(
+    async (next) => {
+      const clean = {};
+      for (const [id, v] of Object.entries(next)) if (v && v.trim()) clean[id] = v.trim().replace(/\s+/g, ' ');
+      setNames(clean);
+      await store.setPref('displayNames', clean);
+    },
+    [store],
+  );
+
+  const markBackup = useCallback(async () => {
+    const when = new Date().toISOString();
+    setLastBackupAt(when);
+    await store.setPref('lastBackupAt', when);
+  }, [store]);
+
+  // Grava a configuração de um ano (criação ou ajuste do ano seguinte).
+  const saveConfig = useCallback(
+    async (cfg) => {
+      await store.putConfig(cfg);
+      setConfigs((prev) => new Map(prev).set(cfg.year, cfg));
+    },
+    [store],
+  );
+
+  return {
+    days, configs, books, names, lastBackupAt,
+    saveDays, updateDay, saveBook, deleteBook, saveNames, markBackup, saveConfig,
+  };
 }
 
 // Configuração do ano da data; se o ano ainda não existir, usa a do ano mais recente anterior.
-export function configFor(configs, date) {
-  const year = Number(date.slice(0, 4));
-  if (configs.has(year)) return configs.get(year);
-  const years = [...configs.keys()].filter((y) => y <= year).sort((a, b) => b - a);
-  return configs.get(years[0] ?? Math.min(...configs.keys()));
-}
+export { configForDate as configFor } from '../core/years.js';

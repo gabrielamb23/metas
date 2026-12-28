@@ -107,6 +107,25 @@ export class Store {
     return this.#run(storeName, 'readwrite', (s) => s.clear());
   }
 
+  // Troca todo o conteúdo do banco numa só operação: ou grava tudo, ou não muda nada.
+  // Usada pela importação de backup e por "Apagar todos os dados".
+  async replaceAll({ configs = [], days = [], books = [], images = [], prefs = [] }) {
+    const names = [STORES.config, STORES.days, STORES.books, STORES.images, STORES.prefs];
+    const tx = this.db.transaction(names, 'readwrite');
+    const done = new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error ?? new Error('Gravação cancelada.'));
+    });
+    const content = { [STORES.config]: configs, [STORES.days]: days, [STORES.books]: books, [STORES.images]: images, [STORES.prefs]: prefs };
+    for (const name of names) {
+      const s = tx.objectStore(name);
+      s.clear();
+      for (const v of content[name]) s.put(v);
+    }
+    await done;
+  }
+
   // ----- Atalhos -----
 
   getDay(date) {

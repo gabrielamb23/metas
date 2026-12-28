@@ -1,6 +1,6 @@
 // Aba Hoje: registro dos hábitos do dia em poucos toques, com gravação automática.
 
-import { html, useState, useEffect, useRef } from '../vendor/preact-htm.js';
+import { html, useState, useEffect, useRef, useMemo } from '../vendor/preact-htm.js';
 import { TopBar } from './common.js';
 import { CheckMark, IconMinus, IconPlus, IconChevronDown, IconMore, IconClose } from './icons.js';
 import { WeekStrip, CalendarSheet } from './calendar.js';
@@ -15,15 +15,36 @@ import {
   suggestZeroInvalid, toggleHabit, toggleReviewed,
 } from '../core/records.js';
 import { formatDuration } from '../core/format.js';
+import { daysWithoutBackup, BACKUP_REMINDER_DAYS } from '../core/backup.js';
+import { brasiliaNow } from '../core/clock.js';
+
+// ---------- Lembrete de backup ----------
+
+// Só nos dados reais, depois de 30 dias sem backup (ou desde o primeiro registro, se nunca houve).
+function BackupReminder({ ctx }) {
+  const { data, now } = ctx;
+  const firstRecordDate = useMemo(() => {
+    let first = null;
+    for (const d of data.days.values()) if (isDayRegistered(d) && (!first || d.date < first)) first = d.date;
+    return first;
+  }, [data.days]);
+  const lastBackupDate = data.lastBackupAt ? brasiliaNow(new Date(data.lastBackupAt)).date : null;
+  const n = daysWithoutBackup({ lastBackupDate, firstRecordDate, today: now.date });
+  if (n === null || n < BACKUP_REMINDER_DAYS) return null;
+  return html`
+    <button class="backup-reminder" onClick=${() => ctx.openSettings()}>
+      ${lastBackupDate ? `Último backup há ${n} dias.` : 'Você ainda não fez nenhum backup.'} <u>Fazer backup</u>
+    </button>`;
+}
 
 // ---------- Hábito ----------
 
-function HabitRow({ habit, done, disabled, onToggle }) {
+function HabitRow({ habit, name, done, disabled, onToggle }) {
   return html`
-    <button class="habit ${done ? 'done' : ''}" role="checkbox" aria-checked=${done} aria-label=${habit.name}
+    <button class="habit ${done ? 'done' : ''}" role="checkbox" aria-checked=${done} aria-label=${name}
       disabled=${disabled} onClick=${onToggle}>
       <span class="habit-text">
-        <span class="habit-name">${habit.name}</span>
+        <span class="habit-name">${name}</span>
         <span class="habit-crit">${habit.criterion}</span>
       </span>
       <span class="check"><${CheckMark} /></span>
@@ -113,7 +134,7 @@ function QualitySection({ day, onChange, disabled, isToday }) {
 
 // ---------- Trabalho focado ----------
 
-function PomodoroCard({ day, config, onChange, disabled, isToday }) {
+function PomodoroCard({ day, config, name, onChange, disabled, isToday }) {
   const reference = config.pomodoro.dailyReference;
   const weekday = isWeekday(day.date);
   const count = day.pomodoros ?? 0;
@@ -122,7 +143,7 @@ function PomodoroCard({ day, config, onChange, disabled, isToday }) {
   return html`
     <div class="pomo">
       <div class="pomo-head">
-        <span class="habit-name">Trabalho focado</span>
+        <span class="habit-name">${name}</span>
         <span class="small muted">Pomodoros</span>
       </div>
       <div class="pomo-main">
@@ -179,7 +200,7 @@ export function TodayScreen({ ctx }) {
 
   const [first, second, ...rest] = DAILY_HABITS;
   const habitRow = (h) => html`
-    <${HabitRow} key=${h.id} habit=${h} done=${isHabitDone(day, h.id)} disabled=${!recordable}
+    <${HabitRow} key=${h.id} habit=${h} name=${ctx.name(h.id)} done=${isHabitDone(day, h.id)} disabled=${!recordable}
       onToggle=${() => save((d) => toggleHabit(d, h.id))} />`;
 
   return html`
@@ -211,7 +232,7 @@ export function TodayScreen({ ctx }) {
       <div class="card list ${recordable ? '' : 'is-disabled'}">
         ${habitRow(first)}
         ${habitRow(second)}
-        <${PomodoroCard} day=${day} config=${config} onChange=${save} disabled=${!recordable} isToday=${selected === today} />
+        <${PomodoroCard} day=${day} config=${config} name=${ctx.name('trabalho')} onChange=${save} disabled=${!recordable} isToday=${selected === today} />
         ${rest.map(habitRow)}
       </div>
 
@@ -220,6 +241,8 @@ export function TodayScreen({ ctx }) {
           onClick=${() => save(toggleReviewed)}>
           ${day.reviewed ? 'Dia revisado ✓' : 'Dia revisado'}
         </button>`}
+
+      ${mode === 'real' && html`<${BackupReminder} ctx=${ctx} />`}
 
       ${!recordable && beforeStart && html`
         <p class="preview-note">

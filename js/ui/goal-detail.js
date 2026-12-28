@@ -5,7 +5,7 @@ import { Burnup, stateColor } from './charts.js';
 import { WorkStats } from './work-stats.js';
 import { GoalHistory } from './goal-history.js';
 import { IconChevronLeft, IconChevronRight, IconSettings } from './icons.js';
-import { signed, statusOf, lastIndexOf, goalMeta, unitFor } from './progress.js';
+import { signed, statusOf, lastIndexOf, goalMeta, unitFor, visualState } from './progress.js';
 import { cumulative, absenceIndexes } from '../core/progress.js';
 import { formatNumber, formatInteger, formatDuration } from '../core/format.js';
 import {
@@ -18,6 +18,8 @@ const MONTH_INITIALS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', '
 const SHORT_MONTH = ['jan.', 'fev.', 'mar.', 'abr.', 'maio', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
 
 const pct = (x) => `${formatNumber(x * 100)}%`;
+// No balanço, uma meta não alcançada nunca aparece arredondada para 100%.
+const balancePct = (s) => `${formatNumber((s.reached ? Math.round(s.percent * 1000) : Math.floor(s.percent * 1000)) / 10)}%`;
 
 function dateOfIndex(year, i) {
   return addDays(firstDayOfYear(year), i);
@@ -82,7 +84,7 @@ export function GoalDetail({ ctx, config, result, expected, onBack }) {
   const year = config.year;
   const info = s.info;
   const status = statusOf(s);
-  const color = stateColor(s.reached ? 'ahead' : s.state);
+  const color = stateColor(visualState(s));
 
   const real = useMemo(() => cumulative(counts), [counts]);
   const absences = useMemo(() => absenceIndexes(year, data.days), [year, data.days]);
@@ -128,6 +130,10 @@ export function GoalDetail({ ctx, config, result, expected, onBack }) {
 
   const diffText = (() => {
     if (info.before) return `O acompanhamento começa em 1º de janeiro de ${year}.`;
+    if (info.after) {
+      if (s.reached) return `Meta de ${year} alcançada. Balanço definitivo, comparado com o valor anual inteiro.`;
+      return `Faltaram ${formatInteger(s.remaining)} ${unitFor(s.goalId, s.remaining)} para ${formatInteger(s.target)}. Balanço definitivo, sem margem.`;
+    }
     if (s.reached) return 'Meta alcançada. O que vier a mais continua somando.';
     const abs = Math.abs(s.diff);
     const margin = `margem de ±${formatInteger(s.margin)}`;
@@ -145,10 +151,10 @@ export function GoalDetail({ ctx, config, result, expected, onBack }) {
       <header class="topbar">
         <div class="topbar-text">
           <button class="back-btn" onClick=${onBack}><${IconChevronLeft} />Progresso</button>
-          <h1 class="title">${g.name}</h1>
+          <h1 class="title">${ctx.name(s.goalId)}</h1>
         </div>
         <div class="topbar-actions">
-          <button class="icon-btn" aria-label="Configurações" onClick=${ctx.openSettings}><${IconSettings} /></button>
+          <button class="icon-btn" aria-label="Configurações" onClick=${() => ctx.openSettings()}><${IconSettings} /></button>
         </div>
       </header>
 
@@ -159,7 +165,7 @@ export function GoalDetail({ ctx, config, result, expected, onBack }) {
         </div>
         <div class="hero-meta">
           <span class="state state-${status.css}">${status.text}</span>
-          <span class="muted small">${pct(s.percent)} da meta</span>
+          <span class="muted small">${info.after ? balancePct(s) : pct(s.percent)} da meta</span>
         </div>
         <p class="hero-note">${diffText}</p>
       </section>
@@ -200,7 +206,7 @@ export function GoalDetail({ ctx, config, result, expected, onBack }) {
           target=${s.target}
           absences=${absences}
           labels=${axisLabels(view, a, b, year)}
-          state=${s.reached ? 'ahead' : s.state}
+          state=${visualState(s)}
           picked=${picked}
           onPick=${setPicked}
           showTarget=${view === 'year'}

@@ -15,7 +15,7 @@ export function TopBar({ eyebrow, title, ctx, onTitleClick, titleLabel, children
       </div>
       <div class="topbar-actions">
         ${children}
-        <button class="icon-btn" aria-label="Configurações" onClick=${ctx.openSettings}>
+        <button class="icon-btn" aria-label="Configurações" onClick=${() => ctx.openSettings()}>
           <${IconSettings} />
         </button>
       </div>
