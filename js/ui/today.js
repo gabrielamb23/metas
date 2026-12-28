@@ -198,6 +198,17 @@ export function TodayScreen({ ctx }) {
   const select = (date) => setPicked(date === today ? null : date);
   const absenceName = ABSENCE_TYPES.find((a) => a.id === day.absence)?.name;
 
+  // Toque num item bloqueado: mensagem curta que some sozinha, para não parecer defeito.
+  const [lockedHint, setLockedHint] = useState(false);
+  const hintTimer = useRef(null);
+  useEffect(() => () => clearTimeout(hintTimer.current), []);
+  const showLockedHint = () => {
+    setLockedHint(true);
+    clearTimeout(hintTimer.current);
+    hintTimer.current = setTimeout(() => setLockedHint(false), 2500);
+  };
+  const lockedText = beforeStart ? 'O registro começa em 1º de janeiro' : 'Este dia não pode ser registrado';
+
   const [first, second, ...rest] = DAILY_HABITS;
   const habitRow = (h) => html`
     <${HabitRow} key=${h.id} habit=${h} name=${ctx.name(h.id)} done=${isHabitDone(day, h.id)} disabled=${!recordable}
@@ -229,12 +240,18 @@ export function TodayScreen({ ctx }) {
       ${absenceName && html`
         <button class="absence-chip" onClick=${() => setSheet('absence')}>${absenceName}</button>`}
 
-      <div class="card list ${recordable ? '' : 'is-disabled'}">
-        ${habitRow(first)}
-        ${habitRow(second)}
-        <${PomodoroCard} day=${day} config=${config} name=${ctx.name('trabalho')} onChange=${save} disabled=${!recordable} isToday=${selected === today} />
-        ${rest.map(habitRow)}
+      <div class="locked-wrap">
+        <div class="card list ${recordable ? '' : 'is-disabled'}">
+          ${habitRow(first)}
+          ${habitRow(second)}
+          <${PomodoroCard} day=${day} config=${config} name=${ctx.name('trabalho')} onChange=${save} disabled=${!recordable} isToday=${selected === today} />
+          ${rest.map(habitRow)}
+        </div>
+        ${!recordable && html`
+          <button class="locked-overlay" aria-label=${lockedText} onClick=${showLockedHint}></button>`}
       </div>
+
+      ${lockedHint && html`<div class="toast" role="status">${lockedText}</div>`}
 
       ${recordable && (!isDayRegistered(day) || day.reviewed) && html`
         <button class="quiet-btn ${day.reviewed ? 'is-on' : ''}" aria-pressed=${day.reviewed}
