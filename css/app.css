@@ -578,11 +578,11 @@ input { font: inherit; color: inherit; }
 /* Colunas fixas: nome | minigráfico | etiqueta. Nomes longos não deslocam o gráfico. */
 .goal {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 60px 98px;
+  grid-template-columns: minmax(0, 1fr) 62px 108px;
   align-items: center;
-  column-gap: 10px;
+  column-gap: 8px;
   width: 100%;
-  padding: 14px 16px 14px 18px;
+  padding: 14px 14px 14px 16px;
   text-align: left;
 }
 .goal + .goal { border-top: .5px solid var(--line); }
@@ -1183,3 +1183,13 @@ html, body, body * { touch-action: manipulation; }
   animation: toast-in .2s var(--ease);
 }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 6px); } }
+
+/* ===== Últimos 10 dias no resumo do Progresso ===== */
+.spark.recent { width: 62px; }
+.recent-key { font-size: 12px; color: var(--text-3); text-align: center; line-height: 1.7; margin: 14px 0 0; }
+.rk { white-space: nowrap; margin-left: 8px; }
+.rk i { display: inline-block; vertical-align: middle; margin-right: 4px; }
+.rk-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+.rk-ring { width: 6px; height: 6px; border-radius: 50%; border: 1.1px solid var(--text-3); box-sizing: border-box; }
+.rk-dash { width: 6px; height: 0; border-top: 1.3px solid var(--text-3); }
+.goal .spark { justify-self: center; }

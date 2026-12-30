@@ -25,6 +25,52 @@ export function useWidth(initial = 320) {
 
 const path = (pts) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
 
+// ---------- Últimos 10 dias (resumo) ----------
+
+// Hábitos: ponto cheio = concluído, ponto vazio = não concluído, traço = ausência, nada = pendente.
+// Trabalho: uma barrinha por dia com os Pomodoros, linha na referência diária nos dias úteis,
+// fins de semana em tom mais claro. Os dias começam da esquerda (em janeiro, a partir de 1º/1).
+export const RECENT_W = 62;
+export function RecentMarks({ marks, slots = 10, work = false, reference = 14 }) {
+  const w = RECENT_W;
+  const h = 28;
+  const slot = w / slots;
+  const cx = (i) => slot * i + slot / 2;
+  if (!work) {
+    return html`
+      <svg class="spark recent" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+        ${marks.map((m, i) => {
+          const x = cx(i);
+          if (m.mark === 'done') return html`<circle cx=${x} cy=${h / 2} r="2.4" fill="var(--ink)" />`;
+          if (m.mark === 'missed') return html`<circle cx=${x} cy=${h / 2} r="2" fill="none" stroke="var(--text-3)" stroke-width="1" />`;
+          if (m.mark === 'absence') return html`<line x1=${x - 2.2} x2=${x + 2.2} y1=${h / 2} y2=${h / 2} stroke="var(--text-3)" stroke-width="1.2" stroke-linecap="round" />`;
+          return null;
+        })}
+      </svg>`;
+  }
+  const base = h - 2;
+  const maxP = Math.max(0, ...marks.map((m) => m.pomodoros ?? 0));
+  // A linha da referência fica a uns 60% da altura: dias acima dela aparecem passando da linha.
+  const top = Math.max(reference * 1.6, maxP * 1.1) || 1;
+  const y = (v) => base - (v / top) * (base - 2);
+  const bw = Math.min(4, slot - 2);
+  return html`
+    <svg class="spark recent" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+      ${marks.map((m, i) => {
+        const x = cx(i);
+        const tone = m.weekend ? '.35' : '.75';
+        if (m.pomodoros > 0) {
+          return html`<rect x=${x - bw / 2} y=${y(m.pomodoros)} width=${bw} height=${base - y(m.pomodoros)} rx="1" fill="var(--ink)" opacity=${tone} />`;
+        }
+        if (m.pomodoros === 0) return html`<line x1=${x - bw / 2} x2=${x + bw / 2} y1=${base} y2=${base} stroke="var(--text-3)" stroke-width="1.2" />`;
+        if (m.mark === 'absence') return html`<line x1=${x - 2.2} x2=${x + 2.2} y1=${h / 2} y2=${h / 2} stroke="var(--text-3)" stroke-width="1.2" stroke-linecap="round" />`;
+        return null;
+      })}
+      ${marks.map((m, i) => !m.weekend && html`
+        <line x1=${slot * i + 0.4} x2=${slot * (i + 1) - 0.4} y1=${y(reference)} y2=${y(reference)} stroke="var(--text-2)" stroke-width="0.8" opacity=".8" />`)}
+    </svg>`;
+}
+
 // ---------- Mini Burnup (resumo) ----------
 
 // Ano inteiro: esperado tracejado, real contínuo até hoje.

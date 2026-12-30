@@ -12,7 +12,19 @@ export const DB_NAMES = Object.freeze({
 export const DB_VERSION = 1;
 
 // Versão do formato dos registros. Sobe quando o formato mudar; o app converte os dados antigos.
-export const DATA_FORMAT = 1;
+export const DATA_FORMAT = 2;
+
+// Converte configurações gravadas num formato antigo para o atual, sem apagar nada.
+// Formato 2 (30/12/2026): meta de Páginas matinais de 2027 passou de 250 para 200 dias.
+export function migrateConfigs(configs, fromFormat) {
+  return configs.map((c) => {
+    let cfg = c;
+    if (fromFormat < 2 && cfg?.year === 2027 && cfg.goals?.paginas_matinais === 250) {
+      cfg = { ...cfg, goals: { ...cfg.goals, paginas_matinais: 200 } };
+    }
+    return cfg;
+  });
+}
 
 export const STORES = Object.freeze({
   config: 'config', // uma configuração por ano, chave = ano
@@ -170,7 +182,14 @@ export class Store {
 export async function openStore(name) {
   const store = new Store(await openDatabase(name), name);
   if (!(await store.getConfig(2027))) await store.putConfig(initialConfig2027());
-  if ((await store.getPref('dataFormat')) === null) await store.setPref('dataFormat', DATA_FORMAT);
+  const format = await store.getPref('dataFormat');
+  if (format === null) {
+    await store.setPref('dataFormat', DATA_FORMAT);
+  } else if (format < DATA_FORMAT) {
+    // Atualiza a configuração já gravada no aparelho. Registros, livros e capas não são tocados.
+    for (const cfg of migrateConfigs(await store.getAll(STORES.config), format)) await store.putConfig(cfg);
+    await store.setPref('dataFormat', DATA_FORMAT);
+  }
   return store;
 }
 

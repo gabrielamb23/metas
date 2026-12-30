@@ -7,6 +7,7 @@ import {
   dayOfYear, diffDays, addDays, isWeekday, yearOf, parseHHMM, eachDay,
 } from './dates.js';
 import { GOALS } from './config.js';
+import { isDayRegistered } from './records.js';
 
 const EPS = 1e-9;
 
@@ -249,3 +250,38 @@ export function absenceIndexes(year, days) {
   }
   return out;
 }
+
+// ---------- Últimos 10 dias (minigráfico do resumo) ----------
+
+export const RECENT_DAYS = 10;
+
+/*
+  Uma marca por dia, dos últimos 10 dias até hoje (ou até 31/12 num ano encerrado),
+  nunca antes de 1º de janeiro. Nada antes do ano começar.
+  Cada marca: { date, weekend, mark, pomodoros }
+    mark: 'done' (concluído) | 'missed' (dia registrado sem o hábito) | 'absence' | null (pendente)
+    pomodoros: número do dia ou null (não preenchido), só para o trabalho focado.
+*/
+export function recentMarks(goalId, year, today, days, count = RECENT_DAYS) {
+  const first = firstDayOfYear(year);
+  const last = lastDayOfYear(year);
+  if (today < first) return [];
+  const end = today > last ? last : today;
+  const startCandidate = addDays(end, -(count - 1));
+  const start = startCandidate < first ? first : startCandidate;
+  const work = goalKind(goalId) === 'work';
+  return eachDay(start, end).map((date) => {
+    const day = days.get(date);
+    const weekend = !isWeekday(date);
+    const pomodoros = day?.pomodoros ?? null;
+    let mark = null;
+    if (work) {
+      if (pomodoros !== null) mark = pomodoros > 0 ? 'done' : 'missed';
+      else if (day?.absence) mark = 'absence';
+    } else if (day?.habits?.[goalId]) mark = 'done';
+    else if (day?.absence) mark = 'absence';
+    else if (isDayRegistered(day)) mark = 'missed';
+    return { date, weekend, mark, pomodoros: work ? pomodoros : null };
+  });
+}
+

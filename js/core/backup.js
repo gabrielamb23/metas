@@ -1,7 +1,7 @@
 // Backup completo em JSON: configurações, registros, livros, capas e preferências.
 // Exportar, conferir um arquivo antes de importar, e importar substituindo tudo.
 
-import { DATA_FORMAT, DB_NAMES, STORES } from './db.js';
+import { DATA_FORMAT, DB_NAMES, STORES, migrateConfigs } from './db.js';
 import { GOAL_IDS, ABSENCE_TYPES, QUALITY_FIELDS } from './config.js';
 import { normalizeDay, isDayRegistered } from './records.js';
 import { isValidISO, diffDays, addDays } from './dates.js';
@@ -237,7 +237,9 @@ export async function restoreBackup(store, backup) {
   ];
   if (store.name === DB_NAMES.demo) prefs.push({ key: 'demoSeeded', value: true });
 
-  await store.replaceAll({ configs: backup.configs, days: backup.days, books, images, prefs });
+  // Um backup feito numa versão antiga traz a configuração antiga: converte antes de gravar.
+  const configs = migrateConfigs(backup.configs, backup.dataFormat);
+  await store.replaceAll({ configs, days: backup.days, books, images, prefs });
 }
 
 // "Apagar todos os dados": volta ao começo, só com a configuração inicial.

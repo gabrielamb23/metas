@@ -6,7 +6,7 @@ export const DAILY_HABITS = [
   { id: 'paginas_matinais', name: 'Páginas matinais', criterion: '3 páginas à mão' },
   { id: 'atividade_fisica', name: 'Atividade física', criterion: 'Treino realizado' },
   // O trabalho focado fica nesta posição na aba Hoje, mas é um contador, não um hábito binário.
-  { id: 'duolingo', name: 'Duolingo', criterion: 'Pelo menos 10 minutos' },
+  { id: 'duolingo', name: 'Duolingo', criterion: 'Pelo menos 5 minutos' },
   { id: 'pompoarismo', name: 'Pompoarismo', criterion: '5 a 10 minutos' },
   { id: 'hidratacao', name: 'Hidratação', criterion: 'Pelo menos 2 litros' },
 ];
@@ -49,7 +49,7 @@ export function initialConfig2027() {
       trabalho: 3654,
       atividade_fisica: 220,
       hidratacao: 300,
-      paginas_matinais: 250,
+      paginas_matinais: 200,
       duolingo: 300,
       pompoarismo: 300,
       leitura: 24,

@@ -2,11 +2,11 @@
 
 import { html, useState, useMemo, useEffect } from '../vendor/preact-htm.js';
 import { TopBar } from './common.js';
-import { Spark } from './charts.js';
+import { Spark, RecentMarks } from './charts.js';
 import { GoalDetail } from './goal-detail.js';
 import { configFor } from './data.js';
 import { GOALS } from '../core/config.js';
-import { allSummaries, expectedCurve, cumulative } from '../core/progress.js';
+import { allSummaries, expectedCurve, cumulative, recentMarks, RECENT_DAYS } from '../core/progress.js';
 import { finalBalance, nextYearOffer, selectableYears, yearEnded } from '../core/years.js';
 import { formatNumber, formatInteger } from '../core/format.js';
 
@@ -119,22 +119,32 @@ export function ProgressScreen({ ctx }) {
                 <span class="goal-value">${formatInteger(s.done)} de ${formatInteger(s.target)} ${g.unit}</span>
                 ${b && html`<span class="goal-value">${formatPercent(b.percent)} da meta</span>`}
               </span>
-              <${Spark}
-                expected=${curves[s.goalId]}
-                real=${cumulative(counts)}
-                lastIndex=${lastIndexOf(s.info)}
-                target=${s.target}
-                state=${visualState(s)}
-              />
+              ${g.kind === 'books'
+                ? html`<${Spark}
+                    expected=${curves[s.goalId]}
+                    real=${cumulative(counts)}
+                    lastIndex=${lastIndexOf(s.info)}
+                    target=${s.target}
+                    state=${visualState(s)}
+                  />`
+                : html`<${RecentMarks}
+                    marks=${recentMarks(s.goalId, config.year, now.date, data.days)}
+                    slots=${RECENT_DAYS}
+                    work=${g.kind === 'work'}
+                    reference=${config.pomodoro.dailyReference}
+                  />`}
               <span class="state state-${status.css}">${status.text}</span>
             </button>`;
         })}
       </div>
 
-      <div class="legend">
-        <span><i class="dashed"></i>Esperado</span>
-        <span><i style="border-top-color:var(--text)"></i>Realizado</span>
-      </div>
+      <p class="recent-key">
+        Últimos 10 dias:
+        <span class="rk"><i class="rk-dot"></i>concluído</span>
+        <span class="rk"><i class="rk-ring"></i>não concluído</span>
+        <span class="rk"><i class="rk-dash"></i>ausência</span>
+        <br />Trabalho: Pomodoros por dia (linha em ${config.pomodoro.dailyReference}). Leitura: acumulado do ano.
+      </p>
       ${!ended && html`<p class="progress-key">
         <span class="key-dot" style="background:var(--ahead)"></span>adiantada
         <span class="key-dot" style="background:var(--even)"></span>no ritmo (dentro da margem)
